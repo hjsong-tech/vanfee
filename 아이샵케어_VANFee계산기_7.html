@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>아이샵케어 VAN Fee 계산기</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+  :root{--blue:#3182F6;--blue-dk:#1B64DA;--blue-wk:#E8F1FE;--ink:#191F28;--ink2:#4E5968;--ink3:#8B95A1;--line:#E5E8EB;--soft:#F7F8FA;--bg:#F2F4F6;--card:#FFFFFF;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Pretendard',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;letter-spacing:-0.01em;padding:24px 16px 60px;}
+  .wrap{max-width:640px;margin:0 auto;}
+  .view[hidden]{display:none;}
+
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+  header .logo{height:30px;}
+  header .tag{font-size:12px;font-weight:600;color:var(--ink3);}
+  h1{font-size:24px;font-weight:800;letter-spacing:-0.03em;margin:14px 0 4px;}
+  .sub{font-size:13px;color:var(--ink2);margin-bottom:22px;line-height:1.55;}
+
+  /* ===== HOME ===== */
+  .home-hero{text-align:center;padding:26px 0 6px;}
+  .home-hero .logo{height:40px;margin-bottom:16px;}
+  .home-hero h1{font-size:26px;margin:0 0 6px;}
+  .home-hero .sub{margin-bottom:0;}
+  .vans{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px;}
+  .van{position:relative;text-align:left;font-family:inherit;background:var(--card);border:1.6px solid var(--line);border-radius:18px;padding:20px 18px;cursor:pointer;transition:.15s;display:flex;flex-direction:column;gap:12px;min-height:132px;}
+  .van:hover{border-color:var(--blue);box-shadow:0 6px 18px rgba(49,130,246,.12);transform:translateY(-2px);}
+  .van .mono{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff;letter-spacing:-0.5px;}
+  .van .nm{display:block;font-size:16px;font-weight:800;color:var(--ink);}
+  .van .desc{display:block;font-size:12px;color:var(--ink3);margin-top:3px;font-weight:500;}
+  .van .cta{margin-top:auto;font-size:12.5px;font-weight:700;color:var(--blue);}
+  .van .soon{margin-top:auto;font-size:12px;font-weight:700;color:var(--ink3);}
+  .van .chip{position:absolute;top:14px;right:14px;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:20px;}
+  .chip.ready{background:var(--blue-wk);color:var(--blue-dk);}
+  .chip.wait{background:#F2F4F6;color:var(--ink3);}
+  .home-foot{text-align:center;font-size:11px;color:var(--ink3);margin-top:26px;}
+
+  /* ===== CALC ===== */
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+  .back{font-family:inherit;font-size:13px;font-weight:700;color:var(--ink2);background:var(--card);border:1.4px solid var(--line);border-radius:10px;padding:8px 13px;cursor:pointer;}
+  .back:hover{border-color:var(--blue);color:var(--blue);}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin-bottom:18px;box-shadow:0 2px 10px rgba(0,0,0,.03);}
+  .card h2{font-size:15px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+  .card h2 .b{width:6px;height:16px;border-radius:3px;background:var(--blue);display:inline-block;}
+
+  .field{margin-bottom:15px;} .field:last-child{margin-bottom:0;}
+  label{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:7px;}
+  label .hint{font-weight:500;color:var(--ink3);font-size:11.5px;margin-left:4px;}
+  .inputbox{position:relative;display:flex;align-items:center;}
+  input[type=text]{width:100%;font-family:inherit;font-size:16px;font-weight:600;color:var(--ink);background:var(--soft);border:1.6px solid transparent;border-radius:12px;padding:13px 15px;outline:none;transition:.15s;}
+  input[type=text]:focus{border-color:var(--blue);background:#fff;}
+  .inputbox .unit{position:absolute;right:15px;font-size:14px;font-weight:600;color:var(--ink3);pointer-events:none;}
+  input.hasunit{padding-right:44px;}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+
+  .matched{margin-top:4px;border:1.6px solid var(--blue);background:var(--blue-wk);border-radius:14px;padding:14px 16px;}
+  .matched .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;}
+  .matched .grade{font-size:16px;font-weight:800;color:var(--blue-dk);}
+  .matched .rng{font-size:11.5px;font-weight:600;color:var(--blue-dk);opacity:.85;}
+  .matched .ann{font-size:11.5px;font-weight:600;color:var(--blue-dk);opacity:.85;margin-bottom:10px;}
+  .mrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;}
+  .mrow .cell{background:#fff;border-radius:10px;padding:9px 6px;}
+  .mrow .cell .lab{font-size:10.5px;font-weight:600;color:var(--ink3);margin-bottom:3px;}
+  .mrow .cell .num{font-size:15px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;}
+  .mrow .cell.hi .num{color:var(--blue-dk);}
+  .mrow .cell.hi{background:#fff;border:1.6px solid var(--blue);}
+  .mrow .cell .numwrap{display:flex;align-items:center;justify-content:center;gap:1px;}
+  .mrow .cell input.cellinput{width:56px;border:none;background:transparent;text-align:right;font-family:inherit;font-size:15px;font-weight:800;color:var(--blue-dk);outline:none;padding:0;font-variant-numeric:tabular-nums;}
+  .mrow .cell .numwrap span{font-size:13px;font-weight:800;color:var(--blue-dk);}
+  .mrow .cell.hi .lab{color:var(--blue);}
+
+  details{margin-top:14px;border-top:1px solid var(--line);padding-top:14px;}
+  details summary{font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary::before{content:'\2699';font-size:13px;}
+  details[open] summary{margin-bottom:14px;}
+  .three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px;}
+  .four{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+  .mini label{font-size:12px;} .mini input{font-size:14px;padding:10px 12px;}
+
+  .res-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  .badge{display:inline-flex;align-items:center;gap:6px;background:var(--blue-wk);color:var(--blue-dk);font-size:12px;font-weight:700;padding:6px 11px;border-radius:20px;}
+  .hero{margin-top:16px;background:linear-gradient(135deg,#3182F6,#1B64DA);border-radius:16px;padding:26px 22px;color:#fff;text-align:center;}
+  .hero .cap{font-size:13px;font-weight:600;opacity:.9;}
+  .hero .big{font-size:46px;font-weight:800;letter-spacing:-0.03em;margin-top:4px;font-variant-numeric:tabular-nums;}
+  .hero .eff{font-size:12.5px;opacity:.9;margin-top:6px;}
+
+  table.tiers{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px;}
+  table.tiers th,table.tiers td{border:1px solid var(--line);padding:7px 8px;text-align:center;}
+  table.tiers th{background:var(--soft);color:var(--ink2);font-weight:700;}
+  table.tiers td.g{font-weight:700;color:var(--ink);}
+  table.tiers tr.on td{background:var(--blue-wk);}
+
+  .note{font-size:11.5px;color:var(--ink3);line-height:1.6;margin-top:10px;}
+  footer{text-align:center;font-size:11px;color:var(--ink3);margin-top:8px;}
+
+  /* soon screen */
+  .soon-card{text-align:center;padding:48px 24px;}
+  .soon-card .ico{width:64px;height:64px;border-radius:18px;background:var(--blue-wk);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:28px;}
+  .soon-card h3{font-size:19px;font-weight:800;margin-bottom:8px;}
+  .soon-card p{font-size:13px;color:var(--ink2);line-height:1.6;}
+  @media (max-width:520px){ .three{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===================== HOME ===================== -->
+  <section id="home" class="view">
+    <div class="home-hero">
+      <img class="logo" src="data:image/png;base64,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" alt="iShopCARE">
+      <h1>VAN Fee 계산기</h1>
+      <p class="sub">밴사를 선택하면 해당 밴사 수수료 계산기로 이동합니다.</p>
+    </div>
+    <div class="vans">
+      <button class="van" onclick="go('kis')">
+        <span class="chip wait">준비 중</span>
+        <span class="mono" style="background:#8B95A1;">KIS</span>
+        <span><span class="nm">KIS정보통신</span><span class="desc">KIS VAN</span></span>
+        <span class="soon">준비 중</span>
+      </button>
+      <button class="van" onclick="go('ksnet')">
+        <span class="chip ready">이용 가능</span>
+        <span class="mono" style="background:var(--blue);">KS</span>
+        <span><span class="nm">KSNET</span><span class="desc">KSNET VAN</span></span>
+        <span class="cta">계산하기 →</span>
+      </button>
+      <button class="van" onclick="go('nice')">
+        <span class="chip ready">이용 가능</span>
+        <span class="mono" style="background:var(--blue);">N</span>
+        <span><span class="nm">NICE정보통신</span><span class="desc">나이스정보통신 VAN</span></span>
+        <span class="cta">계산하기 →</span>
+      </button>
+      <button class="van" onclick="go('koces')">
+        <span class="chip wait">준비 중</span>
+        <span class="mono" style="background:#8B95A1;">KO</span>
+        <span><span class="nm">코세스</span><span class="desc">KOCES VAN</span></span>
+        <span class="soon">준비 중</span>
+      </button>
+    </div>
+    <p class="home-foot">ⓘ 내부 참고용 · 밴사별 수수료 로직 순차 반영 예정</p>
+  </section>
+
+  <!-- ===================== NICE ===================== -->
+  <section id="nice" class="view" hidden>
+    <div class="topbar">
+      <button class="back" onclick="go('home')">← 밴사 선택</button>
+      <span class="badge">NICE정보통신 VAN</span>
+    </div>
+    <header>
+      <img class="logo" src="data:image/png;base64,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" alt="iShopCARE">
+      <span class="tag">VAN Fee</span>
+    </header>
+    <h1>NICE정보통신 VAN 수수료</h1>
+    <p class="sub">가맹점 월매출을 입력하면 연매출(×12)로 환산해 우대수수료 구간·카드수수료·평균 가수율을 자동으로 조회합니다.</p>
+
+    <div class="card">
+      <h2><span class="b"></span>입력값</h2>
+      <div class="field">
+        <label>가맹점 월매출 <span class="hint">숫자만 · 단위 만원 (예: 5,000 = 5천만원)</span></label>
+        <div class="inputbox"><input type="text" id="mrev" class="hasunit" inputmode="numeric" value="5,000"><span class="unit">만원</span></div>
+      </div>
+      <div class="matched">
+        <div class="top"><span class="grade" id="mGrade">중소2</span><span class="rng" id="mRange">5억 초과 ~ 10억원</span></div>
+        <div class="ann" id="mAnnual">월 5,000만원 × 12 = 연 6억원</div>
+        <div class="mrow">
+          <div class="cell"><div class="lab">신용 수수료</div><div class="num" id="mC">1.15%</div></div>
+          <div class="cell"><div class="lab">체크 수수료</div><div class="num" id="mK">0.90%</div></div>
+          <div class="cell hi"><div class="lab">평균 가수율 · 수정</div><div class="numwrap"><input type="text" id="blend" class="cellinput" inputmode="decimal" value="1.05"><span>%</span></div></div>
+        </div>
+      </div>
+      <div class="field" style="margin-top:15px;">
+        <label>거래금액</label>
+        <div class="inputbox"><input type="text" id="amt" class="hasunit" inputmode="numeric" value="50,000"><span class="unit">원</span></div>
+      </div>
+      <details>
+        <summary>고급 설정</summary>
+        <div class="field mini"><label>신용 비중 <span class="hint">체크 자동 · 평균 가수율 재계산</span></label><div class="inputbox"><input type="text" id="wC" class="hasunit" inputmode="decimal" value="60"><span class="unit">%</span></div></div>
+        <div class="three" style="margin-top:11px;">
+          <div class="field mini"><label>인센티브 지급률</label><div class="inputbox"><input type="text" id="incRate" class="hasunit" inputmode="decimal" value="10"><span class="unit">%</span></div></div>
+          <div class="field mini"><label>ESC 비율</label><div class="inputbox"><input type="text" id="escRate" class="hasunit" inputmode="decimal" value="20"><span class="unit">%</span></div></div>
+          <div class="field mini"><label>ESC By-pass</label><div class="inputbox"><input type="text" id="bypass" class="hasunit" inputmode="decimal" value="15"><span class="unit">원</span></div></div>
+        </div>
+        <p class="note">월매출 또는 신용 비중(기본 60:40)을 바꾸면 평균 가수율이 다시 자동 계산됩니다. 값을 직접 바꾸면 그 값이 우선 적용됩니다.</p>
+      </details>
+    </div>
+
+    <div class="card">
+      <div class="res-head">
+        <h2 style="margin-bottom:0;"><span class="b"></span>계산 결과 <span style="font-weight:600;color:var(--ink3);font-size:12px;">건당</span></h2>
+        <span class="badge" id="tierBadge">구간</span>
+      </div>
+      <div class="hero">
+        <div class="cap">총 VAN Fee</div>
+        <div class="big" id="heroTotal">-</div>
+        <div class="eff" id="heroEff"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="b"></span>연매출 구간별 카드수수료</h2>
+      <table class="tiers" id="tierTable">
+        <thead><tr><th>가맹점 구분</th><th>연매출</th><th>신용</th><th>체크</th><th>평균 가수율</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="note">구간 기준은 카드업계 영세·중소가맹점 우대수수료 연매출 구간(3억·5억·10억·30억)이며, 수수료율(MDR)은 아이샵케어 「자대리점용 수수료(10인센)」 엑셀 값입니다. 평균 가수율은 신용·체크 비중 60:40 기준.</p>
+    </div>
+    <footer>ⓘ 내부 참고용 · 실제 정산 조건과 상이할 수 있습니다</footer>
+  </section>
+
+  <!-- ===================== 준비중 (KIS/KSNET/코세스) ===================== -->
+  <section id="kis" class="view" hidden>
+    <div class="topbar"><button class="back" onclick="go('home')">← 밴사 선택</button><span class="badge">KIS정보통신 VAN</span></div>
+    <div class="card soon-card"><div class="ico">🛠️</div><h3>KIS정보통신 계산기 준비 중</h3><p>수수료 로직(요율표·계산식)을 알려주시면 NICE와 동일한 방식으로 바로 추가해 드립니다.</p></div>
+  </section>
+  <section id="ksnet" class="view" hidden>
+    <div class="topbar">
+      <button class="back" onclick="go('home')">← 밴사 선택</button>
+      <span class="badge">KSNET VAN</span>
+    </div>
+    <header>
+      <img class="logo" src="data:image/png;base64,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" alt="iShopCARE">
+      <span class="tag">VAN Fee</span>
+    </header>
+    <h1>KSNET VAN 수수료</h1>
+    <p class="sub">거래금액(객단가)과 MDR을 입력하면 KSNET 영업협력 수수료 테이블에서 건당 지급 수수료를 조회합니다.</p>
+
+    <div class="card">
+      <h2><span class="b"></span>입력값</h2>
+      <div class="two">
+        <div class="field"><label>MDR</label><div class="inputbox"><input type="text" id="kMdr" class="hasunit" inputmode="decimal" value="1.5"><span class="unit">%</span></div></div>
+        <div class="field"><label>거래금액 <span class="hint">객단가</span></label><div class="inputbox"><input type="text" id="kAmt" class="hasunit" inputmode="numeric" value="50,000"><span class="unit">원</span></div></div>
+      </div>
+      <div class="matched">
+        <div class="top"><span class="grade" id="ksRange">49,001~50,000원</span><span class="rng" id="ksBand">MDR 1.41%~1.50%</span></div>
+        <div class="ann" id="ksSub">KSNET 수수료 테이블 조회 · VAT 포함 · 건당</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="res-head">
+        <h2 style="margin-bottom:0;"><span class="b"></span>계산 결과 <span style="font-weight:600;color:var(--ink3);font-size:12px;">건당</span></h2>
+        <span class="badge" id="ksBadge">지급 수수료</span>
+      </div>
+      <div class="hero">
+        <div class="cap">총 VAN Fee</div>
+        <div class="big" id="ksFee">-</div>
+        <div class="eff" id="ksEff"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="b"></span>참고</h2>
+      <p class="note">KSNET 「영업협력계약 수수료 테이블(2604)」 기준. 표는 월 평균 객단가 구간 × MDR 구간(0.21%~2.01%↑)별 <b>건당 지급 수수료(VAT 포함)</b>입니다. MDR은 0.10%P 단위 구간으로 매칭되며, 1,000원 이하 거래는 미지급 구간입니다. 실제 정산 조건과 상이할 수 있습니다.</p>
+    </div>
+    <footer>ⓘ 내부 참고용 · 실제 정산 조건과 상이할 수 있습니다</footer>
+  </section>
+  <section id="koces" class="view" hidden>
+    <div class="topbar"><button class="back" onclick="go('home')">← 밴사 선택</button><span class="badge">코세스 VAN</span></div>
+    <div class="card soon-card"><div class="ico">🛠️</div><h3>코세스 계산기 준비 중</h3><p>수수료 로직(요율표·계산식)을 알려주시면 NICE와 동일한 방식으로 바로 추가해 드립니다.</p></div>
+  </section>
+
+</div>
+
+<script>
+function go(id){
+  document.querySelectorAll('.view').forEach(v=>v.hidden = (v.id!==id));
+  window.scrollTo(0,0);
+}
+
+/* ===== NICE 계산 로직 ===== */
+const GRADES=[
+ {maxEok:3,   name:'영세',      range:'연매출 3억원 이하',      c:0.4,  k:0.15},
+ {maxEok:5,   name:'중소1',     range:'3억 초과 ~ 5억원',       c:1.0,  k:0.75},
+ {maxEok:10,  name:'중소2',     range:'5억 초과 ~ 10억원',      c:1.15, k:0.9},
+ {maxEok:30,  name:'중소3',     range:'10억 초과 ~ 30억원',     c:1.45, k:1.15},
+ {maxEok:Infinity, name:'일반/대형', range:'30억원 초과 (신규 포함)', c:2.3, k:1.45},
+];
+const TIERS=[
+ {max:2000,label:'1,001~2,000원',E:0.06,M:0.2},{max:5000,label:'2,001~5,000원',E:0.06,M:0.15},
+ {max:10000,label:'5,001~10,000원',E:0.062,M:0.1},{max:15000,label:'10,001~15,000원',E:0.062,M:0.09},
+ {max:20000,label:'15,001~20,000원',E:0.063,M:0.07},{max:25000,label:'20,001~25,000원',E:0.066,M:0.055},
+ {max:30000,label:'25,001~30,000원',E:0.066,M:0.05},{max:35000,label:'30,001~35,000원',E:0.066,M:0.05},
+ {max:40000,label:'35,001~40,000원',E:0.066,M:0.05},{max:45000,label:'40,001~45,000원',E:0.066,M:0.05},
+ {max:50000,label:'45,001~50,000원',E:0.066,M:0.05},{max:60000,label:'50,001~60,000원',E:0.066,M:0.045},
+ {max:70000,label:'60,001~70,000원',E:0.0695,M:0.045},{max:80000,label:'70,001~80,000원',E:0.0695,M:0.045},
+ {max:90000,label:'80,001~90,000원',E:0.0695,M:0.045},{max:100000,label:'90,001~100,000원',E:0.0695,M:0.045},
+ {max:200000,label:'100,001~200,000원',E:0.0695,M:0.03},{max:300000,label:'200,001~300,000원',E:0.0695,M:0.02},
+ {max:400000,label:'300,001~400,000원',E:0.0695,M:0.015},{max:500000,label:'400,001~500,000원',E:0.0695,M:0.014},
+ {max:600000,label:'500,001~600,000원',E:0.0695,M:0.013},{max:700000,label:'600,001~700,000원',E:0.0695,M:0.012},
+ {max:800000,label:'700,001~800,000원',E:0.0695,M:0.011},{max:900000,label:'800,001~900,000원',E:0.0695,M:0.011},
+ {max:999999,label:'900,001~999,999원',E:0.07,M:0.0105},{max:Infinity,label:'1,000,000원~',E:0.07,M:0.0105},
+];
+const $=id=>document.getElementById(id);
+const num=s=>{const v=parseFloat(String(s).replace(/[^0-9.\-]/g,''));return isNaN(v)?0:v;};
+const fmtWon=v=>(Math.round(v*100)/100).toLocaleString('ko-KR',{maximumFractionDigits:2})+'원';
+const fmtInt=v=>Math.round(v).toLocaleString('ko-KR');
+const trim=n=>n.toFixed(3).replace(/\.?0+$/,'');
+function gradeFor(eok){for(const g of GRADES){if(eok<=g.maxEok)return g;}return GRADES[GRADES.length-1];}
+function tierFor(amt){for(const t of TIERS){if(amt<=t.max)return t;}return TIERS[TIERS.length-1];}
+function blendOf(g,wc){return g.c*(wc/100)+g.k*(100-wc)/100;}
+let manualBlend=false;
+function refreshGrade(){
+  const monthlyMan=num($('mrev').value);
+  const annualEok=monthlyMan*12/10000;
+  const g=gradeFor(annualEok);
+  const wc=Math.min(100,Math.max(0,num($('wC').value)));
+  const b=blendOf(g,wc);
+  $('mGrade').textContent=g.name; $('mRange').textContent=g.range;
+  $('mAnnual').textContent=`월 ${fmtInt(monthlyMan)}만원 × 12 = 연 ${(Math.round(annualEok*100)/100).toLocaleString('ko-KR',{maximumFractionDigits:2})}억원`;
+  $('mC').textContent=g.c.toFixed(2)+'%'; $('mK').textContent=g.k.toFixed(2)+'%';
+  if(!manualBlend) $('blend').value=trim(b);
+  document.querySelectorAll('#tierTable tbody tr').forEach((tr,i)=>tr.classList.toggle('on', GRADES[i]===g));
+  return g;
+}
+function render(){
+  refreshGrade();
+  const amt=num($('amt').value), blend=num($('blend').value)/100;
+  const incR=num($('incRate').value)/100, escR=num($('escRate').value)/100, bypass=num($('bypass').value);
+  const t=tierFor(amt);
+  $('tierBadge').textContent=t.label;
+  const approval=amt*t.E*blend, incentive=approval*incR, acquiring=(amt*t.M*blend*(1-escR))+(bypass*escR);
+  const total=approval+incentive+acquiring;
+  $('heroTotal').textContent=fmtWon(total);
+  $('heroEff').textContent=amt>0?`거래금액 대비 실효율 ${(total/amt*100).toFixed(3)}%`:'';
+}
+(function(){
+  const tb=$('tierTable').querySelector('tbody');
+  GRADES.forEach(g=>{const b=blendOf(g,60);const tr=document.createElement('tr');
+    tr.innerHTML=`<td class="g">${g.name}</td><td>${g.range}</td><td>${g.c.toFixed(2)}%</td><td>${g.k.toFixed(2)}%</td><td><b>${trim(b)}%</b></td>`;tb.appendChild(tr);});
+})();
+$('mrev').addEventListener('input',e=>{const v=num(e.target.value);e.target.value=v?fmtInt(v):'';manualBlend=false;render();});
+$('wC').addEventListener('input',()=>{manualBlend=false;render();});
+$('blend').addEventListener('input',()=>{manualBlend=true;render();});
+$('amt').addEventListener('input',e=>{const v=num(e.target.value);e.target.value=v?fmtInt(v):'';render();});
+['incRate','escRate','bypass'].forEach(id=>$(id).addEventListener('input',render));
+render();
+
+/* ===== KSNET 조견표 로직 ===== */
+const KSNET={"mdrLowers":[0.21,0.31,0.41,0.51,0.61,0.71,0.81,0.91,1.01,1.11,1.21,1.31,1.41,1.51,1.61,1.71,1.81,1.91,2.01],"rows":[{"label":"1,001원~2,000원","upper":2000,"fees":[8.8,9.0,9.2,9.4,9.6,9.7,9.9,10.1,10.2,10.4,10.5,10.6,10.7,10.8,10.9,11.0,11.1,11.2,11.3]},{"label":"2,001원~3,000원","upper":3000,"fees":[9.0,9.3,9.6,9.9,10.2,10.5,10.8,11.1,11.3,11.6,11.8,12.0,12.2,12.4,12.6,12.8,13.0,13.2,13.4]},{"label":"3,001원~4,000원","upper":4000,"fees":[10.2,10.6,11.0,11.4,11.8,12.2,12.6,13.0,13.4,13.8,14.2,14.6,15.0,15.4,15.8,16.2,16.6,17.0,17.4]},{"label":"4,001원~5,000원","upper":5000,"fees":[10.6,11.1,11.6,12.1,12.6,13.1,13.6,14.1,14.6,15.1,15.6,16.1,16.6,17.1,17.6,18.1,18.6,19.1,19.6]},{"label":"5,001원~6,000원","upper":6000,"fees":[11.0,11.6,12.2,12.8,13.4,14.0,14.6,15.2,15.8,16.4,17.0,17.6,18.2,18.8,19.4,20.0,20.6,21.2,21.8]},{"label":"6,001원~7,000원","upper":7000,"fees":[11.3,12.0,12.7,13.4,14.1,14.8,15.5,16.2,16.9,17.6,18.3,19.0,19.7,20.4,21.1,21.8,22.5,23.2,23.9]},{"label":"7,001원~8,000원","upper":8000,"fees":[11.7,12.6,13.5,14.4,15.3,16.1,16.9,17.8,18.6,19.4,20.2,21.0,21.8,22.6,23.4,24.2,25.0,25.8,26.6]},{"label":"8,001원~9,000원","upper":9000,"fees":[12.1,13.1,14.1,15.1,16.1,17.1,18.0,19.0,19.9,20.8,21.7,22.6,23.5,24.4,25.3,26.2,27.1,28.0,28.9]},{"label":"9,001원~10,000원","upper":10000,"fees":[12.5,13.6,14.7,15.8,16.9,17.9,19.0,20.0,21.0,22.1,23.1,24.1,25.1,26.1,27.1,28.1,29.1,30.1,31.1]},{"label":"10,001원~11,000원","upper":11000,"fees":[14.1,15.3,16.5,17.7,18.9,20.1,21.2,22.4,23.5,24.7,25.8,26.9,28.0,29.1,30.2,31.3,32.4,33.5,34.6]},{"label":"11,001원~12,000원","upper":12000,"fees":[14.4,15.7,17.0,18.3,19.6,20.8,22.1,23.4,24.6,25.9,27.1,28.3,29.5,30.7,31.9,33.1,34.3,35.5,36.7]},{"label":"12,001원~13,000원","upper":13000,"fees":[14.7,16.1,17.5,18.9,20.3,21.7,23.1,24.5,25.9,27.2,28.5,29.8,31.1,32.4,33.7,35.0,36.3,37.6,38.9]},{"label":"13,001원~14,000원","upper":14000,"fees":[15.1,16.6,18.1,19.6,21.1,22.6,24.1,25.6,27.1,28.5,29.9,31.3,32.7,34.1,35.5,36.9,38.3,39.7,41.1]},{"label":"14,001원~15,000원","upper":15000,"fees":[15.4,17.0,18.6,20.2,21.8,23.4,25.0,26.6,28.2,29.8,31.4,33.0,34.6,36.2,37.8,39.4,41.0,42.6,44.2]},{"label":"15,001원~16,000원","upper":16000,"fees":[15.4,17.2,19.0,20.8,22.6,24.3,26.0,27.7,29.4,31.2,32.9,34.6,36.3,38.0,39.7,41.4,43.1,44.8,46.5]},{"label":"16,001원~17,000원","upper":17000,"fees":[15.8,17.7,19.6,21.5,23.4,25.2,27.0,28.8,30.7,32.5,34.3,36.1,37.9,39.7,41.5,43.3,45.1,46.9,48.7]},{"label":"17,001원~18,000원","upper":18000,"fees":[16.1,18.1,20.1,22.1,24.1,26.1,28.0,29.9,31.9,33.8,35.7,37.6,39.5,41.4,43.3,45.2,47.1,49.0,50.9]},{"label":"18,001원~19,000원","upper":19000,"fees":[16.4,18.5,20.6,22.7,24.8,26.9,28.9,31.0,33.0,35.1,37.1,39.1,41.1,43.1,45.1,47.1,49.1,51.1,53.1]},{"label":"19,001원~20,000원","upper":20000,"fees":[16.8,19.0,21.2,23.4,25.6,27.8,29.9,32.1,34.2,36.4,38.5,40.6,42.7,44.8,46.9,49.0,51.1,53.2,55.3]},{"label":"20,001원~21,000원","upper":21000,"fees":[17.4,19.7,22.0,24.3,26.6,28.9,31.1,33.4,35.6,37.9,40.1,42.3,44.5,46.7,48.9,51.1,53.3,55.5,57.7]},{"label":"21,001원~22,000원","upper":22000,"fees":[17.9,20.3,22.7,25.1,27.5,29.8,32.2,34.6,37.0,39.3,41.6,43.9,46.2,48.5,50.8,53.1,55.4,57.7,60.0]},{"label":"22,001원~23,000원","upper":23000,"fees":[18.1,20.6,23.1,25.6,28.1,30.6,33.1,35.6,38.1,40.6,43.1,45.6,48.1,50.6,53.1,55.6,58.1,60.6,63.1]},{"label":"23,001원~24,000원","upper":24000,"fees":[18.2,20.9,23.6,26.3,29.0,31.6,34.2,36.8,39.4,41.9,44.4,46.9,49.4,51.9,54.4,56.9,59.4,61.9,64.4]},{"label":"24,001원~25,000원","upper":25000,"fees":[18.3,21.1,23.9,26.7,29.5,32.2,34.9,37.6,40.3,43.1,45.8,48.5,51.2,53.9,56.6,59.3,62.0,64.7,67.4]},{"label":"25,001원~26,000원","upper":26000,"fees":[18.9,21.8,24.7,27.6,30.5,33.3,36.1,39.0,41.8,44.6,47.4,50.2,53.0,55.8,58.6,61.4,64.2,67.0,69.8]},{"label":"26,001원~27,000원","upper":27000,"fees":[19.3,22.3,25.3,28.3,31.3,34.2,37.1,40.0,43.0,45.9,48.8,51.7,54.6,57.5,60.4,63.3,66.2,69.1,72.0]},{"label":"27,001원~28,000원","upper":28000,"fees":[19.7,22.8,25.9,29.0,32.1,35.1,38.1,41.2,44.2,47.2,50.2,53.2,56.2,59.2,62.2,65.2,68.2,71.2,74.2]},{"label":"28,001원~29,000원","upper":29000,"fees":[20.0,23.2,26.4,29.6,32.8,35.9,39.1,42.2,45.4,48.5,51.6,54.7,57.8,60.9,64.0,67.1,70.2,73.3,76.4]},{"label":"29,001원~30,000원","upper":30000,"fees":[20.4,23.7,27.0,30.3,33.6,36.8,40.1,43.4,46.6,49.9,53.1,56.3,59.5,62.7,65.9,69.1,72.3,75.5,78.7]},{"label":"30,001원~31,000원","upper":31000,"fees":[21.3,24.7,28.1,31.5,34.9,38.2,41.6,45.0,48.3,51.7,55.0,58.3,61.6,64.9,68.2,71.5,74.8,78.1,81.4]},{"label":"31,001원~32,000원","upper":32000,"fees":[21.6,25.1,28.6,32.1,35.6,39.1,42.6,46.0,49.5,53.0,56.4,59.8,63.2,66.6,70.0,73.4,76.8,80.2,83.6]},{"label":"32,001원~33,000원","upper":33000,"fees":[22.1,25.7,29.3,32.9,36.5,40.1,43.7,47.3,50.9,54.5,58.1,61.7,65.3,68.9,72.5,76.1,79.7,83.3,86.9]},{"label":"33,001원~34,000원","upper":34000,"fees":[22.4,26.1,29.8,33.5,37.2,40.9,44.6,48.3,52.0,55.7,59.4,63.1,66.8,70.5,74.2,77.9,81.6,85.3,89.0]},{"label":"34,001원~35,000원","upper":35000,"fees":[22.7,26.5,30.3,34.1,37.9,41.7,45.5,49.3,53.1,56.9,60.7,64.5,68.3,72.1,75.9,79.7,83.5,87.3,91.1]},{"label":"35,001원~36,000원","upper":36000,"fees":[22.8,26.8,30.8,34.8,38.8,42.8,46.7,50.6,54.5,58.4,62.3,66.2,70.1,74.0,77.9,81.8,85.7,89.6,93.5]},{"label":"36,001원~37,000원","upper":37000,"fees":[23.2,27.3,31.4,35.5,39.6,43.7,47.7,51.7,55.8,59.8,63.8,67.8,71.8,75.8,79.8,83.8,87.8,91.8,95.8]},{"label":"37,001원~38,000원","upper":38000,"fees":[23.6,27.8,32.0,36.2,40.4,44.5,48.7,52.8,57.0,61.1,65.2,69.3,73.4,77.5,81.6,85.7,89.8,93.9,98.0]},{"label":"38,001원~39,000원","upper":39000,"fees":[24.0,28.3,32.6,36.9,41.2,45.5,49.7,54.0,58.2,62.5,66.7,70.9,75.1,79.3,83.5,87.7,91.9,96.1,100.3]},{"label":"39,001원~40,000원","upper":40000,"fees":[24.5,28.9,33.3,37.7,42.1,46.4,50.8,55.1,59.5,63.9,68.2,72.5,76.8,81.1,85.4,89.7,94.0,98.3,102.6]},{"label":"40,001원~41,000원","upper":41000,"fees":[24.8,29.3,33.8,38.3,42.8,47.3,51.8,56.3,60.7,65.2,69.6,74.0,78.4,82.8,87.2,91.6,96.0,100.4,104.8]},{"label":"41,001원~42,000원","upper":42000,"fees":[25.2,29.8,34.4,39.0,43.6,48.2,52.8,57.4,61.9,66.5,71.0,75.5,80.0,84.5,89.0,93.5,98.0,102.5,107.0]},{"label":"42,001원~43,000원","upper":43000,"fees":[25.6,30.3,35.0,39.7,44.4,49.1,53.8,58.5,63.2,67.9,72.6,77.3,82.0,86.7,91.4,96.1,100.8,105.5,110.2]},{"label":"43,001원~44,000원","upper":44000,"fees":[26.0,30.8,35.6,40.4,45.2,50.0,54.8,59.6,64.4,69.2,74.0,78.8,83.6,88.4,93.2,98.0,102.8,107.6,112.4]},{"label":"44,001원~45,000원","upper":45000,"fees":[26.2,31.0,35.8,40.8,45.8,50.7,55.6,60.6,65.5,70.4,75.3,80.2,85.1,90.0,94.9,99.8,104.7,109.6,114.5]},{"label":"45,001원~46,000원","upper":46000,"fees":[26.4,31.5,36.6,41.7,46.8,51.8,56.9,61.9,66.9,71.9,76.9,81.9,86.9,91.9,96.9,101.9,106.9,111.9,116.9]},{"label":"46,001원~47,000원","upper":47000,"fees":[27.0,32.2,37.4,42.6,47.8,52.9,58.1,63.2,68.3,73.5,78.6,83.7,88.8,93.9,99.0,104.1,109.2,114.3,119.4]},{"label":"47,001원~48,000원","upper":48000,"fees":[27.2,32.5,37.8,43.1,48.4,53.6,58.9,64.1,69.4,74.6,79.8,85.0,90.2,95.4,100.6,105.8,111.0,116.2,121.4]},{"label":"48,001원~49,000원","upper":49000,"fees":[27.7,33.1,38.5,43.9,49.3,54.7,60.1,65.4,70.8,76.1,81.4,86.7,92.0,97.3,102.6,107.9,113.2,118.5,123.8]},{"label":"49,001원~50,000원","upper":50000,"fees":[28.6,34.1,39.6,45.1,50.6,56.0,61.5,67.0,72.4,77.9,83.3,88.7,94.1,99.5,104.9,110.3,115.7,121.1,126.5]},{"label":"50,001원~51,000원","upper":51000,"fees":[35.2,41.1,47.0,52.9,58.8,64.6,70.4,76.3,82.1,87.9,93.7,99.5,105.3,111.1,116.9,122.7,128.5,134.3,140.1]},{"label":"51,001원~52,000원","upper":52000,"fees":[35.4,41.4,47.4,53.4,59.4,65.4,71.3,77.2,83.1,89.0,94.9,100.8,106.7,112.6,118.5,124.4,130.3,136.2,142.1]},{"label":"52,001원~53,000원","upper":53000,"fees":[35.9,42.0,48.1,54.2,60.3,66.4,72.4,78.4,84.5,90.5,96.5,102.5,108.5,114.5,120.5,126.5,132.5,138.5,144.5]},{"label":"53,001원~54,000원","upper":54000,"fees":[36.3,42.5,48.7,54.9,61.1,67.2,73.4,79.5,85.7,91.8,97.9,104.0,110.1,116.2,122.3,128.4,134.5,140.6,146.7]},{"label":"54,001원~55,000원","upper":55000,"fees":[36.9,43.2,49.5,55.8,62.1,68.4,74.7,80.9,87.2,93.5,99.7,105.9,112.1,118.3,124.5,130.7,136.9,143.1,149.3]},{"label":"55,001원~56,000원","upper":56000,"fees":[37.1,43.5,49.9,56.3,62.7,69.1,75.5,81.9,88.2,94.6,100.9,107.2,113.5,119.8,126.1,132.4,138.7,145.0,151.3]},{"label":"56,001원~57,000원","upper":57000,"fees":[37.6,44.1,50.6,57.1,63.6,70.0,76.5,83.0,89.5,96.0,102.4,108.8,115.2,121.6,128.0,134.4,140.8,147.2,153.6]},{"label":"57,001원~58,000원","upper":58000,"fees":[38.0,44.6,51.2,57.8,64.4,71.0,77.6,84.2,90.8,97.4,104.0,110.6,117.2,123.8,130.4,137.0,143.6,150.2,156.8]},{"label":"58,001원~59,000원","upper":59000,"fees":[38.2,45.0,51.8,58.6,65.4,72.1,78.8,85.6,92.3,99.0,105.7,112.4,119.1,125.8,132.5,139.2,145.9,152.6,159.3]},{"label":"59,001원~60,000원","upper":60000,"fees":[38.6,45.3,52.5,59.7,66.9,73.7,80.6,87.4,94.2,101.1,107.9,114.7,121.5,128.3,135.1,141.9,148.7,155.5,162.3]},{"label":"60,001원~61,000원","upper":61000,"fees":[39.1,46.1,53.1,60.1,67.1,74.1,81.0,88.0,94.9,101.9,108.8,115.7,122.6,129.5,136.4,143.3,150.2,157.1,164.0]},{"label":"61,001원~62,000원","upper":62000,"fees":[39.3,46.4,53.5,60.6,67.7,74.8,81.8,88.9,96.0,103.0,110.0,117.0,124.0,131.0,138.0,145.0,152.0,159.0,166.0]},{"label":"62,001원~63,000원","upper":63000,"fees":[39.6,46.8,54.0,61.2,68.4,75.6,82.8,90.0,97.2,104.4,111.6,118.8,126.0,133.2,140.4,147.6,154.8,162.0,169.2]},{"label":"63,001원~64,000원","upper":64000,"fees":[40.1,47.4,54.7,62.0,69.3,76.6,83.9,91.2,98.5,105.8,113.1,120.4,127.7,135.0,142.3,149.6,156.9,164.2,171.5]},{"label":"64,001원~65,000원","upper":65000,"fees":[40.5,47.7,55.0,62.5,70.0,77.4,84.9,92.3,99.7,107.1,114.5,121.9,129.3,136.7,144.1,151.5,158.9,166.3,173.7]},{"label":"65,001원~66,000원","upper":66000,"fees":[40.7,48.3,55.9,63.5,71.1,78.6,86.2,93.7,101.2,108.8,116.3,123.8,131.3,138.8,146.3,153.8,161.3,168.8,176.3]},{"label":"66,001원~67,000원","upper":67000,"fees":[41.0,48.7,56.4,64.1,71.8,79.5,87.1,94.8,102.4,110.1,117.7,125.3,132.9,140.5,148.1,155.7,163.3,170.9,178.5]},{"label":"67,001원~68,000원","upper":68000,"fees":[41.4,49.2,57.0,64.8,72.6,80.4,88.2,95.9,103.7,111.4,119.1,126.8,134.5,142.2,149.9,157.6,165.3,173.0,180.7]},{"label":"68,001원~69,000원","upper":69000,"fees":[41.9,49.8,57.7,65.6,73.5,81.4,89.2,97.1,105.0,112.9,120.7,128.5,136.3,144.1,151.9,159.7,167.5,175.3,183.1]},{"label":"69,001원~70,000원","upper":70000,"fees":[42.5,50.5,58.5,66.5,74.5,82.5,90.5,98.5,106.5,114.5,122.4,130.3,138.2,146.1,154.0,161.9,169.8,177.7,185.6]},{"label":"70,001원~71,000원","upper":71000,"fees":[42.8,50.9,59.0,67.1,75.2,83.3,91.4,99.5,107.6,115.7,123.8,131.9,140.0,148.1,156.2,164.3,172.4,180.5,188.6]},{"label":"71,001원~72,000원","upper":72000,"fees":[43.2,51.4,59.6,67.8,76.0,84.2,92.4,100.6,108.8,117.0,125.2,133.4,141.6,149.8,158.0,166.2,174.4,182.6,190.8]},{"label":"72,001원~73,000원","upper":73000,"fees":[43.7,52.1,60.5,68.9,77.3,85.7,94.0,102.4,110.7,119.0,127.3,135.6,143.9,152.2,160.5,168.8,177.1,185.4,193.7]},{"label":"73,001원~74,000원","upper":74000,"fees":[43.9,52.4,60.9,69.4,77.9,86.4,94.8,103.3,111.7,120.2,128.6,137.0,145.4,153.8,162.2,170.6,179.0,187.4,195.8]},{"label":"74,001원~75,000원","upper":75000,"fees":[44.2,52.8,61.4,70.0,78.6,87.2,95.8,104.3,112.9,121.5,130.0,138.5,147.0,155.5,164.0,172.5,181.0,189.5,198.0]},{"label":"75,001원~76,000원","upper":76000,"fees":[44.5,53.2,61.9,70.6,79.3,88.0,96.7,105.4,114.1,122.8,131.4,140.0,148.6,157.2,165.8,174.4,183.0,191.6,200.2]},{"label":"76,001원~77,000원","upper":77000,"fees":[45.0,53.8,62.6,71.4,80.2,89.0,97.8,106.6,115.4,124.2,133.0,141.8,150.6,159.4,168.2,177.0,185.8,194.6,203.4]},{"label":"77,001원~78,000원","upper":78000,"fees":[45.3,54.2,63.1,72.0,80.9,89.8,98.7,107.6,116.5,125.4,134.3,143.2,152.1,161.0,169.9,178.8,187.7,196.6,205.5]},{"label":"78,001원~79,000원","upper":79000,"fees":[45.6,54.7,63.8,72.9,82.0,91.0,100.1,109.1,118.1,127.1,136.1,145.1,154.1,163.1,172.1,181.1,190.1,199.1,208.1]},{"label":"79,001원~80,000원","upper":80000,"fees":[46.1,55.2,64.3,73.4,82.5,91.6,100.7,109.8,118.9,128.0,137.1,146.2,155.3,164.4,173.5,182.6,191.7,200.8,209.9]},{"label":"80,001원~81,000원","upper":81000,"fees":[46.4,55.7,65.0,74.3,83.6,92.8,102.1,111.3,120.6,129.9,139.1,148.3,157.5,166.7,175.9,185.1,194.3,203.5,212.7]},{"label":"81,001원~82,000원","upper":82000,"fees":[46.7,56.1,65.5,74.9,84.3,93.6,103.0,112.4,121.7,131.1,140.4,149.7,159.0,168.3,177.6,186.9,196.2,205.5,214.8]},{"label":"82,001원~83,000원","upper":83000,"fees":[47.1,56.6,66.1,75.6,85.1,94.6,104.1,113.6,123.1,132.6,142.0,151.4,160.8,170.2,179.6,189.0,198.4,207.8,217.2]},{"label":"83,001원~84,000원","upper":84000,"fees":[47.4,57.0,66.6,76.2,85.8,95.4,105.0,114.6,124.2,133.8,143.4,153.0,162.6,172.2,181.8,191.4,201.0,210.6,220.2]},{"label":"84,001원~85,000원","upper":85000,"fees":[47.7,57.5,67.3,77.1,86.9,96.6,106.3,116.0,125.8,135.5,145.2,154.9,164.6,174.3,184.0,193.7,203.4,213.1,222.8]},{"label":"85,001원~86,000원","upper":86000,"fees":[48.1,58.0,67.9,77.8,87.7,97.5,107.4,117.2,127.0,136.9,146.7,156.5,166.3,176.1,185.9,195.7,205.5,215.3,225.1]},{"label":"86,001원~87,000원","upper":87000,"fees":[48.7,58.7,68.7,78.7,88.7,98.6,108.6,118.5,128.5,138.4,148.3,158.2,168.1,178.0,187.9,197.8,207.7,217.6,227.5]},{"label":"87,001원~88,000원","upper":88000,"fees":[49.1,59.1,69.1,79.1,89.1,99.1,109.1,119.1,129.1,139.1,149.1,159.1,169.1,179.1,189.1,199.1,209.1,219.1,229.1]},{"label":"88,001원~89,000원","upper":89000,"fees":[49.5,59.6,69.7,79.8,89.9,100.0,110.1,120.2,130.3,140.4,150.5,160.6,170.7,180.8,190.9,201.0,211.1,221.2,231.3]},{"label":"89,001원~90,000원","upper":90000,"fees":[49.9,60.1,70.3,80.5,90.7,100.9,111.1,121.3,131.5,141.7,152.0,162.3,172.6,182.9,193.2,203.5,213.8,224.1,234.4]},{"label":"90,001원~91,000원","upper":91000,"fees":[50.2,60.5,70.8,81.1,91.4,101.7,112.0,122.3,132.6,142.9,153.3,163.7,174.1,184.5,194.9,205.3,215.7,226.1,236.5]},{"label":"91,001원~92,000원","upper":92000,"fees":[50.6,61.1,71.6,82.1,92.6,103.1,113.6,124.1,134.6,145.1,155.6,166.1,176.6,187.1,197.6,208.1,218.6,229.1,239.6]},{"label":"92,001원~93,000원","upper":93000,"fees":[51.1,61.7,72.3,82.9,93.5,104.1,114.7,125.3,135.9,146.5,157.1,167.7,178.3,188.9,199.5,210.1,220.7,231.3,241.9]},{"label":"93,001원~94,000원","upper":94000,"fees":[51.5,62.2,72.9,83.6,94.3,105.0,115.7,126.4,137.1,147.8,158.5,169.2,179.9,190.6,201.3,212.0,222.7,233.4,244.1]},{"label":"94,001원~95,000원","upper":95000,"fees":[52.0,62.9,73.8,84.7,95.6,106.4,117.3,128.2,139.0,149.9,160.7,171.5,182.3,193.1,203.9,214.7,225.5,236.3,247.1]},{"label":"95,001원~96,000원","upper":96000,"fees":[52.2,63.2,74.2,85.2,96.2,107.1,118.1,129.1,140.1,151.1,162.0,172.9,183.8,194.7,205.6,216.5,227.4,238.3,249.2]},{"label":"96,001원~97,000원","upper":97000,"fees":[52.9,64.0,75.1,86.2,97.3,108.4,119.5,130.6,141.7,152.8,163.9,175.0,186.1,197.2,208.3,219.4,230.5,241.6,252.7]},{"label":"97,001원~98,000원","upper":98000,"fees":[53.1,64.4,75.7,87.0,98.3,109.5,120.8,132.0,143.2,154.4,165.6,176.8,188.0,199.2,210.4,221.6,232.8,244.0,255.2]},{"label":"98,001원~99,000원","upper":99000,"fees":[53.3,64.7,76.1,87.5,98.9,110.2,121.5,132.9,144.2,155.5,166.8,178.1,189.4,200.7,212.0,223.3,234.6,245.9,257.2]},{"label":"99,001원~100,000원","upper":100000,"fees":[54.1,65.6,77.1,88.6,100.1,111.5,123.0,134.4,145.9,157.3,168.7,180.1,191.5,202.9,214.3,225.7,237.1,248.5,259.9]},{"label":"100,001원~101,000원","upper":101000,"fees":[54.2,65.8,77.4,89.0,100.6,112.2,123.7,135.3,146.8,158.4,169.9,181.4,192.9,204.4,215.9,227.4,238.9,250.4,261.9]},{"label":"101,001원~102,000원","upper":102000,"fees":[54.4,66.1,77.8,89.5,101.2,112.8,124.5,136.2,147.8,159.5,171.1,182.7,194.3,205.9,217.5,229.1,240.7,252.3,263.9]},{"label":"102,001원~103,000원","upper":103000,"fees":[54.9,66.7,78.5,90.3,102.1,113.9,125.7,137.5,149.3,161.1,172.8,184.5,196.2,207.9,219.6,231.3,243.0,254.7,266.4]},{"label":"103,001원~104,000원","upper":104000,"fees":[55.3,67.2,79.1,91.0,102.9,114.8,126.7,138.6,150.5,162.4,174.3,186.2,198.1,210.0,221.9,233.8,245.7,257.6,269.5]},{"label":"104,001원~105,000원","upper":105000,"fees":[55.6,67.7,79.8,91.9,104.0,116.0,128.0,140.0,152.0,164.1,176.1,188.1,200.1,212.1,224.1,236.1,248.1,260.1,272.1]},{"label":"105,001원~106,000원","upper":106000,"fees":[55.8,68.0,80.2,92.4,104.6,116.7,128.8,141.0,153.1,165.2,177.3,189.4,201.5,213.6,225.7,237.8,249.9,262.0,274.1]},{"label":"106,001원~107,000원","upper":107000,"fees":[56.1,68.4,80.7,93.0,105.3,117.6,129.8,142.1,154.3,166.6,178.8,191.0,203.2,215.4,227.6,239.8,252.0,264.2,276.4]},{"label":"107,001원~108,000원","upper":108000,"fees":[56.4,68.8,81.2,93.6,106.0,118.3,130.7,143.1,155.4,167.8,180.1,192.4,204.7,217.0,229.3,241.6,253.9,266.2,278.5]},{"label":"108,001원~109,000원","upper":109000,"fees":[56.8,69.3,81.8,94.3,106.8,119.3,131.8,144.2,156.7,169.2,181.6,194.0,206.4,218.8,231.2,243.6,256.0,268.4,280.8]},{"label":"109,001원~110,000원","upper":110000,"fees":[57.5,70.1,82.7,95.3,107.9,120.5,133.1,145.7,158.3,170.9,183.5,196.1,208.7,221.3,233.9,246.5,259.1,271.7,284.3]},{"label":"110,001원~111,000원","upper":111000,"fees":[58.0,70.8,83.6,96.4,109.1,121.8,134.5,147.2,160.0,172.7,185.4,198.1,210.8,223.5,236.2,248.9,261.6,274.3,287.0]},{"label":"111,001원~112,000원","upper":112000,"fees":[58.4,71.2,84.0,96.8,109.6,122.4,135.2,148.0,160.8,173.6,186.4,199.2,212.0,224.8,237.6,250.4,263.2,276.0,288.8]},{"label":"112,001원~113,000원","upper":113000,"fees":[58.7,71.6,84.5,97.4,110.3,123.2,136.1,149.0,161.9,174.8,187.7,200.6,213.5,226.4,239.3,252.2,265.1,278.0,290.9]},{"label":"113,001원~114,000원","upper":114000,"fees":[58.9,71.9,84.9,97.9,110.9,123.9,137.0,150.0,163.1,176.1,189.1,202.1,215.1,228.1,241.1,254.1,267.1,280.1,293.1]},{"label":"114,001원~115,000원","upper":115000,"fees":[59.1,72.3,85.5,98.7,111.9,125.1,138.3,151.5,164.7,177.9,191.0,204.1,217.2,230.3,243.4,256.5,269.6,282.7,295.8]},{"label":"115,001원~116,000원","upper":116000,"fees":[59.5,72.8,86.1,99.4,112.7,126.0,139.3,152.6,165.8,179.1,192.3,205.5,218.7,231.9,245.1,258.3,271.5,284.7,297.9]},{"label":"116,001원~117,000원","upper":117000,"fees":[59.8,73.6,87.0,100.4,113.8,127.2,140.6,154.0,167.4,180.8,194.2,207.6,221.0,234.4,247.8,261.2,274.6,288.0,301.4]},{"label":"117,001원~118,000원","upper":118000,"fees":[60.2,73.7,87.2,100.7,114.1,127.6,141.2,154.7,168.2,181.7,195.2,208.7,222.2,235.7,249.2,262.7,276.2,289.7,303.2]},{"label":"118,001원~119,000원","upper":119000,"fees":[60.6,74.3,88.0,101.7,115.4,129.0,142.6,156.2,169.9,183.5,197.1,210.7,224.3,237.9,251.5,265.1,278.7,292.3,305.9]},{"label":"119,001원~120,000원","upper":120000,"fees":[61.1,74.8,88.5,102.2,115.9,129.6,143.3,157.0,170.7,184.4,198.1,211.8,225.5,239.2,252.9,266.6,280.3,294.0,307.7]},{"label":"120,001원~121,000원","upper":121000,"fees":[61.4,75.2,89.0,102.8,116.6,130.4,144.2,158.0,171.8,185.6,199.4,213.2,227.0,240.8,254.6,268.4,282.2,296.0,309.8]},{"label":"121,001원~122,000원","upper":122000,"fees":[61.8,75.4,89.4,103.4,117.4,131.4,145.4,159.3,173.3,187.3,201.2,215.1,229.0,242.9,256.8,270.7,284.6,298.5,312.4]},{"label":"122,001원~123,000원","upper":123000,"fees":[62.2,76.3,90.4,104.5,118.6,132.6,146.7,160.8,174.9,189.0,203.0,217.0,231.0,245.0,259.0,273.0,287.0,301.0,315.0]},{"label":"123,001원~124,000원","upper":124000,"fees":[62.4,76.6,90.8,105.0,119.2,133.4,147.6,161.8,176.0,190.2,204.4,218.6,232.8,247.0,261.2,275.4,289.6,303.8,318.0]},{"label":"124,001원~125,000원","upper":125000,"fees":[62.8,77.1,91.4,105.7,120.0,134.3,148.6,162.9,177.2,191.5,205.8,220.1,234.4,248.7,263.0,277.3,291.6,305.9,320.2]},{"label":"125,001원~126,000원","upper":126000,"fees":[63.1,77.5,91.9,106.3,120.7,135.1,149.5,163.9,178.3,192.7,207.1,221.5,235.9,250.3,264.7,279.1,293.5,307.9,322.3]},{"label":"126,001원~127,000원","upper":127000,"fees":[63.4,78.0,92.6,107.2,121.8,136.3,150.9,165.4,180.0,194.5,209.0,223.5,238.0,252.5,267.0,281.5,296.0,310.5,325.0]},{"label":"127,001원~128,000원","upper":128000,"fees":[63.8,78.5,93.2,107.9,122.6,137.2,151.9,166.5,181.2,195.9,210.5,225.1,239.7,254.3,268.9,283.5,298.1,312.7,327.3]},{"label":"128,001원~129,000원","upper":129000,"fees":[64.2,78.9,93.6,108.3,123.0,137.7,152.4,167.1,181.8,196.5,211.2,225.9,240.6,255.3,270.0,284.7,299.4,314.1,328.8]},{"label":"129,001원~130,000원","upper":130000,"fees":[64.6,79.4,94.2,109.0,123.8,138.6,153.4,168.2,183.0,197.8,212.7,227.6,242.5,257.4,272.3,287.2,302.1,317.0,331.9]},{"label":"130,001원~131,000원","upper":131000,"fees":[65.0,79.9,94.8,109.7,124.6,139.5,154.4,169.3,184.2,199.1,214.1,229.1,244.1,259.1,274.1,289.1,304.1,319.1,334.1]},{"label":"131,001원~132,000원","upper":132000,"fees":[65.4,80.4,95.4,110.4,125.4,140.4,155.4,170.4,185.4,200.4,215.5,230.6,245.7,260.8,275.9,291.0,306.1,321.2,336.3]},{"label":"132,001원~133,000원","upper":133000,"fees":[65.8,81.0,96.2,111.4,126.6,141.8,157.0,172.2,187.4,202.6,217.8,233.0,248.2,263.4,278.6,293.8,309.0,324.2,339.4]},{"label":"133,001원~134,000원","upper":134000,"fees":[66.2,81.5,96.8,112.1,127.4,142.7,158.0,173.3,188.6,203.9,219.2,234.5,249.8,265.1,280.4,295.7,311.0,326.3,341.6]},{"label":"134,001원~135,000원","upper":135000,"fees":[66.6,82.0,97.4,112.8,128.2,143.6,159.0,174.4,189.8,205.2,220.6,236.0,251.4,266.8,282.2,297.6,313.0,328.4,343.8]},{"label":"135,001원~136,000원","upper":136000,"fees":[66.9,82.4,97.9,113.4,128.9,144.4,159.9,175.4,190.9,206.4,221.9,237.4,252.9,268.4,283.9,299.4,314.9,330.4,345.9]},{"label":"136,001원~137,000원","upper":137000,"fees":[67.2,82.9,98.6,114.3,130.0,145.7,161.4,177.1,192.8,208.5,224.2,239.9,255.6,271.3,287.0,302.7,318.4,334.1,349.8]},{"label":"137,001원~138,000원","upper":138000,"fees":[67.5,83.2,98.9,114.6,130.3,146.0,161.7,177.4,193.1,208.8,224.6,240.4,256.2,272.0,287.8,303.6,319.4,335.2,351.0]},{"label":"138,001원~139,000원","upper":139000,"fees":[67.8,83.7,99.6,115.5,131.4,147.3,163.2,179.1,195.0,210.9,226.8,242.7,258.6,274.5,290.4,306.3,322.2,338.1,354.0]},{"label":"139,001원~140,000원","upper":140000,"fees":[68.4,84.4,100.4,116.4,132.4,148.4,164.4,180.4,196.4,212.4,228.4,244.4,260.4,276.4,292.4,308.4,324.4,340.4,356.4]},{"label":"140,001원~141,000원","upper":141000,"fees":[68.8,84.9,101.0,117.1,133.2,149.3,165.4,181.5,197.6,213.7,229.8,245.9,262.0,278.1,294.2,310.3,326.4,342.5,358.6]},{"label":"141,001원~142,000원","upper":142000,"fees":[69.2,85.4,101.6,117.8,134.0,150.3,166.5,182.8,199.1,215.3,231.5,247.7,263.9,280.1,296.3,312.5,328.7,344.9,361.1]},{"label":"142,001원~143,000원","upper":143000,"fees":[69.6,85.9,102.2,118.5,134.8,151.1,167.4,183.7,200.0,216.3,232.6,248.9,265.2,281.5,297.8,314.1,330.4,346.7,363.0]},{"label":"143,001원~144,000원","upper":144000,"fees":[70.0,86.4,102.8,119.2,135.6,152.0,168.4,184.8,201.2,217.6,234.1,250.6,267.1,283.6,300.1,316.6,333.1,349.6,366.1]},{"label":"144,001원~145,000원","upper":145000,"fees":[70.4,86.9,103.4,119.9,136.4,152.9,169.4,185.9,202.4,218.9,235.5,252.1,268.7,285.3,301.9,318.5,335.1,351.7,368.3]},{"label":"145,001원~146,000원","upper":146000,"fees":[70.8,87.6,104.4,121.2,138.0,154.8,171.5,188.2,204.9,221.7,238.4,255.1,271.8,288.5,305.2,321.9,338.6,355.3,372.0]},{"label":"146,001원~147,000원","upper":147000,"fees":[71.4,88.3,105.2,122.1,139.0,155.8,172.7,189.5,206.4,223.2,240.0,256.8,273.6,290.4,307.2,324.0,340.8,357.6,374.4]},{"label":"147,001원~148,000원","upper":148000,"fees":[71.7,88.7,105.7,122.7,139.7,156.6,173.6,190.6,207.5,224.5,241.4,258.3,275.2,292.1,309.0,325.9,342.8,359.7,376.6]},{"label":"148,001원~149,000원","upper":149000,"fees":[72.1,89.2,106.3,123.4,140.5,157.6,174.7,191.8,208.9,226.0,243.0,260.0,277.0,294.0,311.0,328.0,345.0,362.0,379.0]},{"label":"149,001원~150,000원","upper":150000,"fees":[72.5,89.7,106.9,124.1,141.3,158.5,175.7,192.9,210.1,227.3,244.5,261.7,278.9,296.1,313.3,330.5,347.7,364.9,382.1]},{"label":"150,001원~151,000원","upper":151000,"fees":[73.0,90.3,107.6,124.9,142.2,159.5,176.8,194.1,211.4,228.7,246.0,263.3,280.6,297.9,315.2,332.5,349.8,367.1,384.4]},{"label":"151,001원~152,000원","upper":152000,"fees":[73.5,90.9,108.3,125.7,143.1,160.5,177.9,195.3,212.7,230.1,247.5,264.9,282.3,299.7,317.1,334.5,351.9,369.3,386.7]},{"label":"152,001원~153,000원","upper":153000,"fees":[73.9,91.4,108.9,126.4,143.9,161.4,178.9,196.4,213.9,231.4,248.9,266.4,283.9,301.4,318.9,336.4,353.9,371.4,388.9]},{"label":"153,001원~154,000원","upper":154000,"fees":[74.3,91.9,109.5,127.1,144.7,162.3,179.9,197.5,215.1,232.7,250.3,267.9,285.5,303.1,320.7,338.3,355.9,373.5,391.1]},{"label":"154,001원~155,000원","upper":155000,"fees":[74.7,92.4,110.1,127.8,145.5,163.2,180.9,198.6,216.3,234.0,251.7,269.4,287.1,304.8,322.5,340.2,357.9,375.6,393.3]},{"label":"155,001원~156,000원","upper":156000,"fees":[75.1,93.1,111.1,129.1,147.1,165.1,183.1,201.1,219.1,237.1,254.9,272.7,290.5,308.3,326.1,343.9,361.7,379.5,397.3]},{"label":"156,001원~157,000원","upper":157000,"fees":[75.3,93.3,111.3,129.3,147.3,165.3,183.3,201.3,219.3,237.3,255.3,273.3,291.3,309.3,327.3,345.3,363.3,381.3,399.3]},{"label":"157,001원~158,000원","upper":158000,"fees":[75.6,93.7,111.8,129.9,148.0,166.1,184.2,202.3,220.4,238.5,256.6,274.7,292.8,310.9,329.0,347.1,365.2,383.3,401.4]},{"label":"158,001원~159,000원","upper":159000,"fees":[75.9,94.1,112.3,130.5,148.7,166.9,185.1,203.3,221.5,239.7,257.9,276.1,294.3,312.5,330.7,348.9,367.1,385.3,403.5]},{"label":"159,001원~160,000원","upper":160000,"fees":[76.3,94.6,112.9,131.2,149.5,167.8,186.1,204.4,222.7,241.0,259.3,277.6,295.9,314.2,332.5,350.8,369.1,387.4,405.7]},{"label":"160,001원~161,000원","upper":161000,"fees":[76.6,95.1,113.6,132.1,150.6,169.0,187.5,205.9,224.4,242.8,261.2,279.6,298.0,316.4,334.8,353.2,371.6,390.0,408.4]},{"label":"161,001원~162,000원","upper":162000,"fees":[76.9,95.5,114.1,132.7,151.3,169.9,188.4,207.0,225.6,244.1,262.6,281.1,299.6,318.1,336.6,355.1,373.6,392.1,410.6]},{"label":"162,001원~163,000원","upper":163000,"fees":[77.3,96.0,114.7,133.4,152.1,170.8,189.5,208.2,226.9,245.6,264.2,282.8,301.4,320.0,338.6,357.2,375.8,394.4,413.0]},{"label":"163,001원~164,000원","upper":164000,"fees":[77.9,96.7,115.5,134.3,153.1,171.9,190.7,209.5,228.3,247.1,265.9,284.7,303.5,322.3,341.1,359.9,378.7,397.5,416.3]},{"label":"164,001원~165,000원","upper":165000,"fees":[78.2,97.2,116.2,135.2,154.2,173.2,192.2,211.2,230.2,249.2,268.1,287.0,305.9,324.8,343.7,362.6,381.5,400.4,419.3]},{"label":"165,001원~166,000원","upper":166000,"fees":[78.5,97.6,116.7,135.8,154.9,174.0,193.1,212.2,231.3,250.4,269.4,288.4,307.4,326.4,345.4,364.4,383.4,402.4,421.4]},{"label":"166,001원~167,000원","upper":167000,"fees":[78.8,98.0,117.2,136.4,155.6,174.8,194.0,213.2,232.4,251.6,270.7,289.8,308.9,328.0,347.1,366.2,385.3,404.4,423.5]},{"label":"167,001원~168,000원","upper":168000,"fees":[79.1,98.4,117.7,137.0,156.3,175.6,194.9,214.2,233.5,252.8,272.0,291.2,310.4,329.6,348.8,368.0,387.2,406.4,425.6]},{"label":"168,001원~169,000원","upper":169000,"fees":[79.5,98.9,118.3,137.7,157.1,176.5,195.9,215.2,234.6,254.0,273.3,292.6,311.9,331.2,350.5,369.8,389.1,408.4,427.7]},{"label":"169,001원~170,000원","upper":170000,"fees":[79.8,99.3,118.8,138.3,157.8,177.3,196.8,216.3,235.8,255.3,274.7,294.1,313.5,332.9,352.3,371.7,391.1,410.5,429.9]},{"label":"170,001원~171,000원","upper":171000,"fees":[80.1,99.8,119.5,139.2,158.9,178.5,198.1,217.7,237.3,257.0,276.6,296.2,315.8,335.4,355.0,374.6,394.2,413.8,433.4]},{"label":"171,001원~172,000원","upper":172000,"fees":[80.5,100.3,120.1,139.9,159.7,179.5,199.3,219.1,238.9,258.7,278.4,298.1,317.8,337.5,357.2,376.9,396.6,416.3,436.0]},{"label":"172,001원~173,000원","upper":173000,"fees":[80.9,100.8,120.7,140.6,160.5,180.4,200.3,220.2,240.1,260.0,279.8,299.6,319.4,339.2,359.0,378.8,398.6,418.4,438.2]},{"label":"173,001원~174,000원","upper":174000,"fees":[81.3,101.3,121.3,141.3,161.3,181.3,201.3,221.3,241.3,261.3,281.2,301.1,321.0,340.9,360.8,380.7,400.6,420.5,440.4]},{"label":"174,001원~175,000원","upper":175000,"fees":[81.6,101.7,121.8,141.9,162.0,182.1,202.2,222.3,242.4,262.5,282.5,302.5,322.5,342.5,362.5,382.5,402.5,422.5,442.5]},{"label":"175,001원~176,000원","upper":176000,"fees":[81.9,102.1,122.3,142.5,162.7,182.9,203.1,223.3,243.5,263.7,283.8,303.9,324.0,344.1,364.2,384.3,404.4,424.5,444.6]},{"label":"176,001원~177,000원","upper":177000,"fees":[82.2,102.5,122.8,143.1,163.4,183.7,204.0,224.3,244.6,264.9,285.1,305.3,325.5,345.7,365.9,386.1,406.3,426.5,446.7]},{"label":"177,001원~178,000원","upper":178000,"fees":[82.5,103.0,123.5,144.0,164.5,185.0,205.5,226.0,246.5,267.0,287.4,307.8,328.2,348.6,369.0,389.4,409.8,430.2,450.6]},{"label":"178,001원~179,000원","upper":179000,"fees":[82.8,103.4,124.0,144.6,165.2,185.8,206.4,227.0,247.6,268.2,288.7,309.2,329.7,350.2,370.7,391.2,411.7,432.2,452.7]},{"label":"179,001원~180,000원","upper":180000,"fees":[83.2,103.9,124.6,145.3,166.0,186.7,207.4,228.1,248.8,269.5,290.1,310.7,331.3,351.9,372.5,393.1,413.7,434.3,454.9]},{"label":"180,001원~181,000원","upper":181000,"fees":[83.7,104.5,125.3,146.1,166.9,187.7,208.5,229.3,250.1,270.9,291.6,312.3,333.0,353.7,374.4,395.1,415.8,436.5,457.2]},{"label":"181,001원~182,000원","upper":182000,"fees":[84.0,104.9,125.8,146.7,167.6,188.5,209.4,230.3,251.2,272.1,292.9,313.7,334.5,355.3,376.1,396.9,417.7,438.5,459.3]},{"label":"182,001원~183,000원","upper":183000,"fees":[84.5,105.5,126.5,147.5,168.5,189.5,210.5,231.5,252.5,273.5,294.4,315.3,336.2,357.1,378.0,398.9,419.8,440.7,461.6]},{"label":"183,001원~184,000원","upper":184000,"fees":[84.9,106.0,127.1,148.2,169.3,190.4,211.5,232.6,253.7,274.8,295.9,317.0,338.1,359.2,380.3,401.4,422.5,443.6,464.7]},{"label":"184,001원~185,000원","upper":185000,"fees":[85.3,106.5,127.7,148.9,170.1,191.3,212.5,233.7,254.9,276.1,297.3,318.5,339.7,360.9,382.1,403.3,424.5,445.7,466.9]},{"label":"185,001원~186,000원","upper":186000,"fees":[85.7,107.1,128.5,149.9,171.3,192.7,214.1,235.5,256.9,278.3,299.6,320.9,342.2,363.5,384.8,406.1,427.4,448.7,470.0]},{"label":"186,001원~187,000원","upper":187000,"fees":[86.1,107.6,129.1,150.6,172.1,193.6,215.1,236.6,258.1,279.6,301.0,322.4,343.8,365.2,386.6,408.0,429.4,450.8,472.2]},{"label":"187,001원~188,000원","upper":188000,"fees":[86.5,108.1,129.7,151.3,172.9,194.5,216.1,237.7,259.3,280.9,302.4,323.9,345.4,366.9,388.4,409.9,431.4,452.9,474.4]},{"label":"188,001원~189,000원","upper":189000,"fees":[86.9,108.6,130.3,152.0,173.7,195.4,217.1,238.8,260.5,282.2,303.8,325.4,347.0,368.6,390.2,411.8,433.4,455.0,476.6]},{"label":"189,001원~190,000원","upper":190000,"fees":[87.3,109.1,130.9,152.7,174.5,196.3,218.1,239.9,261.7,283.5,305.3,327.1,348.9,370.7,392.5,414.3,436.1,457.9,479.7]},{"label":"190,001원~191,000원","upper":191000,"fees":[87.7,109.6,131.5,153.4,175.3,197.2,219.1,241.0,262.9,284.8,306.7,328.6,350.5,372.4,394.3,416.2,438.1,460.0,481.9]},{"label":"191,001원~192,000원","upper":192000,"fees":[88.1,110.2,132.3,154.4,176.5,198.6,220.7,242.8,264.9,287.0,309.0,331.0,353.0,375.0,397.0,419.0,441.0,463.0,485.0]},{"label":"192,001원~193,000원","upper":193000,"fees":[88.6,110.8,133.0,155.2,177.4,199.6,221.8,244.0,266.2,288.4,310.5,332.6,354.7,376.8,398.9,421.0,443.1,465.2,487.3]},{"label":"193,001원~194,000원","upper":194000,"fees":[89.1,111.4,133.7,156.0,178.3,200.6,222.9,245.2,267.5,289.8,312.0,334.2,356.4,378.6,400.8,423.0,445.2,467.4,489.6]},{"label":"194,001원~195,000원","upper":195000,"fees":[89.8,112.2,134.6,157.0,179.4,201.8,224.2,246.6,269.0,291.4,313.7,336.0,358.3,380.6,402.9,425.2,447.5,469.8,492.1]},{"label":"195,001원~196,000원","upper":196000,"fees":[90.5,113.0,135.5,158.0,180.5,203.0,225.5,248.0,270.5,293.0,315.4,337.8,360.2,382.6,405.0,427.4,449.8,472.2,494.6]},{"label":"196,001원~197,000원","upper":197000,"fees":[91.3,113.9,136.5,159.1,181.7,204.3,226.9,249.5,272.1,294.7,317.3,339.9,362.5,385.1,407.7,430.3,452.9,475.5,498.1]},{"label":"197,001원~198,000원","upper":198000,"fees":[92.1,114.8,137.5,160.2,182.9,205.6,228.3,251.0,273.7,296.4,319.1,341.8,364.5,387.2,409.9,432.6,455.3,478.0,500.7]},{"label":"198,001원~199,000원","upper":199000,"fees":[92.8,115.6,138.4,161.2,184.0,206.8,229.6,252.4,275.3,298.1,320.9,343.7,366.5,389.3,412.1,434.9,457.7,480.5,503.3]},{"label":"199,001원~200,000원","upper":200000,"fees":[94.0,117.0,140.0,163.0,186.0,209.0,231.9,254.8,277.8,300.7,323.6,346.5,369.4,392.3,415.2,438.1,461.0,483.9,506.8]},{"label":"200,001원~300,000원","upper":300000,"fees":[103.0,126.0,149.0,172.0,195.0,215.0,240.0,270.0,285.0,310.0,332.5,355.0,377.5,400.0,422.5,445.0,467.5,490.0,512.5]},{"label":"300,001원~400,000원","upper":400000,"fees":[164.0,188.0,212.0,236.0,260.0,294.0,315.0,340.0,365.0,380.0,395.0,410.0,425.0,440.0,455.0,470.0,485.0,500.0,515.0]},{"label":"400,001원~500,000원","upper":500000,"fees":[188.0,224.0,260.0,296.0,332.0,375.0,410.0,430.0,470.0,495.0,520.0,545.0,570.0,595.0,620.0,645.0,670.0,695.0,720.0]},{"label":"500,001원~600,000원","upper":600000,"fees":[248.0,286.0,324.0,362.0,400.0,435.0,479.0,520.0,550.0,590.0,628.0,666.0,704.0,742.0,780.0,818.0,856.0,894.0,932.0]},{"label":"600,001원~700,000원","upper":700000,"fees":[321.0,361.0,401.0,441.0,481.0,510.0,560.0,610.0,660.0,700.0,740.0,780.0,820.0,860.0,900.0,940.0,980.0,1020.0,1060.0]},{"label":"700,001원~800,000원","upper":800000,"fees":[347.0,397.0,447.0,497.0,547.0,590.0,640.0,700.0,760.0,820.0,874.6,929.2,983.8,1038.4,1093.0,1147.6,1202.2,1256.8,1311.4]},{"label":"800,001원~900,000원","upper":900000,"fees":[361.0,426.0,491.0,556.0,621.0,665.0,730.0,780.0,860.0,930.0,991.8,1053.6,1115.4,1177.2,1239.0,1300.8,1362.6,1424.4,1486.2]},{"label":"900,001원~1,000,000원","upper":1000000,"fees":[381.0,456.0,531.0,606.0,681.0,745.0,820.0,910.0,1000.0,1100.0,1180.0,1260.0,1340.0,1420.0,1500.0,1580.0,1660.0,1740.0,1820.0]}]};
+function ksRender(){
+  const amt=num($('kAmt').value), mdr=num($('kMdr').value);
+  let ci=0; for(let i=0;i<KSNET.mdrLowers.length;i++){ if(mdr>=KSNET.mdrLowers[i]) ci=i; }
+  const lo=KSNET.mdrLowers[ci], last=KSNET.mdrLowers.length-1;
+  $('ksBand').textContent = ci<last ? `MDR ${lo.toFixed(2)}%~${(KSNET.mdrLowers[ci+1]-0.01).toFixed(2)}%` : 'MDR 2.01% 이상';
+  if(amt<1001){
+    $('ksRange').textContent='1,000원 이하';
+    $('ksSub').textContent='1,000원 이하 거래는 미지급 구간입니다.';
+    $('ksFee').textContent='미지급'; $('ksFee').style.fontSize='30px'; $('ksEff').textContent='';
+    return;
+  }
+  $('ksFee').style.fontSize='';
+  let ri=KSNET.rows.length-1;
+  for(let i=0;i<KSNET.rows.length;i++){ if(amt<=KSNET.rows[i].upper){ ri=i; break; } }
+  const row=KSNET.rows[ri], fee=row.fees[ci];
+  $('ksRange').textContent=row.label;
+  $('ksSub').textContent='KSNET 수수료 테이블 조회 · VAT 포함 · 건당';
+  $('ksFee').textContent = (fee==null?'해당없음':fmtWon(fee));
+  $('ksEff').textContent = (fee!=null&&amt>0)?`거래금액 대비 ${(fee/amt*100).toFixed(3)}%`:'';
+}
+$('kMdr').addEventListener('input',ksRender);
+$('kAmt').addEventListener('input',e=>{const v=num(e.target.value);e.target.value=v?fmtInt(v):'';ksRender();});
+ksRender();
+</script>
+</body>
+</html>
